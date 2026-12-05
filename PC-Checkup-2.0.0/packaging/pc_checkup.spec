@@ -1,12 +1,28 @@
-# PyInstaller onedir build. Build on a Windows runner for a native Windows executable.
+# PyInstaller spec for PC Checkup.
+# The GitHub Actions workflow runs PyInstaller with the project directory
+# (PC-Checkup-2.0.0) as its working directory. Use that directory directly
+# instead of SPECPATH, which can resolve differently across PyInstaller
+# invocation modes and previously pointed one level above the project.
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_submodules
 
-ROOT = Path(SPECPATH).resolve().parent.parent
+ROOT = Path.cwd().resolve()
+MAIN_SCRIPT = ROOT / "main.py"
 ICON = ROOT / "assets" / "pc-checkup.ico"
+MANIFEST = ROOT / "packaging" / "pc-checkup.manifest"
+
+if not MAIN_SCRIPT.is_file():
+    raise SystemExit(
+        "No se encontró main.py en la carpeta de trabajo de PyInstaller: "
+        f"{ROOT}. Ejecuta la compilación desde PC-Checkup-2.0.0."
+    )
+if not ICON.is_file():
+    raise SystemExit(f"No se encontró el icono requerido: {ICON}")
+if not MANIFEST.is_file():
+    raise SystemExit(f"No se encontró el manifiesto requerido: {MANIFEST}")
 
 analysis = Analysis(
-    [str(ROOT / "main.py")],
+    [str(MAIN_SCRIPT)],
     pathex=[str(ROOT)],
     binaries=[],
     datas=[],
@@ -20,6 +36,7 @@ analysis = Analysis(
 )
 
 pyz = PYZ(analysis.pure)
+
 exe = EXE(
     pyz,
     analysis.scripts,
@@ -37,7 +54,7 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon=str(ICON),
-    manifest=str(ROOT / "packaging" / "pc-checkup.manifest"),
+    manifest=str(MANIFEST),
 )
 
 collection = COLLECT(
