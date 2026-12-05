@@ -2,6 +2,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY_ROOT = ROOT.parent
 
 
 class WindowsReleaseContractTests(unittest.TestCase):
@@ -12,7 +13,7 @@ class WindowsReleaseContractTests(unittest.TestCase):
     def test_installer_is_per_user_without_admin_elevation(self):
         installer = (ROOT / "packaging" / "PC-Checkup.iss").read_text(encoding="utf-8")
         self.assertIn("PrivilegesRequired=lowest", installer)
-        self.assertIn("{localappdata}\\Programs\\PC Checkup", installer)
+        self.assertIn(r"{localappdata}\Programs\PC Checkup", installer)
         self.assertNotIn("PrivilegesRequired=admin", installer)
 
     def test_gui_build_is_windowed_and_not_upx_packed(self):
@@ -35,8 +36,8 @@ class WindowsReleaseContractTests(unittest.TestCase):
             self.assertNotIn("requests", source, path.name)
             self.assertNotIn("urllib", source, path.name)
 
-    def test_release_has_dependency_audit_and_checksum_step(self):
-        workflow = (ROOT / ".github" / "workflows" / "windows-package.yml").read_text(encoding="utf-8")
+    def test_release_workflow_is_at_repository_root_and_audits_dependencies(self):
+        workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "windows-package.yml").read_text(encoding="utf-8")
         self.assertIn("pip-audit --strict", workflow)
         self.assertIn("Get-FileHash", workflow)
         self.assertIn("SignTool", workflow)
