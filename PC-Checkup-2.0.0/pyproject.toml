@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pc-checkup"
+version = "2.0.0"
+description = "Monitor de computador en tiempo real con burbuja flotante; local y de solo lectura"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = ["psutil>=5.9.8,<8.0"]
+
+[tool.pyright]
+pythonVersion = "3.10"
+typeCheckingMode = "basic"
+
+[tool.setuptools.packages.find]
+include = ["pc_diagnostics*"]
